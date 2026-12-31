@@ -19,7 +19,7 @@ The app opens a Gmail draft with your address, subject and note filled in. You a
 
 ## Your privacy
 
-There is no backend and no account. Your words and photo are saved in your own browser, so clearing browser data deletes them. The fonts load from Google Fonts.
+There is no backend and no account. Your words and photo stay in your own browser. Refreshing the page starts a new card, except on the Gmail step. The fonts load from Google Fonts.
 
 ## Make your own copy
 

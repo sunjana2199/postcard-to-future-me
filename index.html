@@ -120,7 +120,7 @@ footer .by{display:flex;gap:8px;align-items:center;font-family:'Playfair Display
     </ol>
     <p class="hint"><a id="mailto">Use another email app instead</a></p>
     <p class="hint">This page cannot schedule or send anything for you. Your card only arrives if you finish all four steps above.</p>
-    <button class="primary" id="done">I've scheduled it</button><button class="ghost" data-go="4">Back</button>
+    <button class="primary" id="done">I've scheduled it</button><button class="ghost" data-go="4">Back</button><button class="ghost" id="restart">Start over</button>
   </section>
   <section data-step="6" hidden class="center">
     <h2 tabindex="-1">6. Sealed</h2>
@@ -140,7 +140,7 @@ footer .by{display:flex;gap:8px;align-items:center;font-family:'Playfair Display
   <a href="https://www.instagram.com/sunjana.py/" target="_blank" rel="noopener">Instagram</a>
   <a href="https://www.youtube.com/@sunjanaindata" target="_blank" rel="noopener">YouTube</a>
   <a href="https://sunjanaramana.substack.com" target="_blank" rel="noopener">Substack</a>
-  <p class="privacy">Your words and photo are saved only in this browser. Clearing browser data deletes them.</p>
+  <p class="privacy">Your words and photo stay in this browser. Refreshing the page starts a new card.</p>
 </footer>
 <script>
 'use strict';
@@ -151,7 +151,8 @@ const INK='#3a2a26',KEY='postcard-to-future-me';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const blank=()=>({photo:'',heading:'',message:'',color:'Blush',stickers:[],now:'',hope:'',bet:'',stamp:'jar',email:'',when:'12',date:'',step:1});
 let S=blank();
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+// Every load starts a new card. Only the Gmail step is restored, because a phone may reload the page on the way back.
+try{const old=JSON.parse(localStorage.getItem(KEY));if(old&&old.step===5)Object.assign(S,old);else localStorage.removeItem(KEY)}catch(e){}
 let side='front',selected=null,drag=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,photo:''}))}catch(_){}}};
 
@@ -339,7 +340,8 @@ function go(n,focus){
 $$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go,true));
 $('#toSend').onclick=()=>{const p=problem();$('#scheduleError').textContent=p;$('#scheduleError').hidden=!p;if(!p)go(5,true)};
 $('#done').onclick=()=>go(6,true);
-$('#again').onclick=()=>{const email=S.email;S=blank();S.email=email;for(const id of ['heading','message','now','hope','bet','email'])$('#'+id).value=S[id];go(1,true)};
+$('#again').onclick=()=>{S=blank();for(const id of ['heading','message','now','hope','bet','email'])$('#'+id).value=S[id];go(1,true)};
+$('#restart').onclick=()=>$('#again').onclick();
 
 go(S.step);
 const redraw=()=>{draw();if(S.step===5)prepare();if(S.step===6)go(6)};
