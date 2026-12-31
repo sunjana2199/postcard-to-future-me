@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postcard to Future Me</title>
+<meta name="description" content="Design a postcard and schedule it to your future self.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%238f2f38'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Jost:wght@400;500&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3a2a26;--wax:#8f2f38;--kraft:#b98c62;--card:#f5eeee;--bg:#e8e3da;--line:#d9c8bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif}
+h1,h2{font-family:'Playfair Display',Georgia,serif;font-weight:500;margin:0}
+header{max-width:1080px;margin:0 auto;padding:24px 16px 8px}
+h1{font-size:clamp(26px,5vw,38px)}
+header p{margin:2px 0 0}
+main{max-width:1080px;margin:0 auto;padding:8px 16px 24px;display:grid;gap:16px}
+@media(min-width:860px){main{grid-template-columns:380px 1fr;align-items:start}.preview{order:2;position:sticky;top:16px}}
+main.sealed{grid-template-columns:1fr}
+main.sealed .preview{display:none}
+.panel{background:var(--card);border:4px solid var(--kraft);border-radius:18px;padding:18px;min-width:0}
+h2{font-size:22px;margin-bottom:12px}
+h2:focus{outline:none}
+label,.lab{display:block;font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px}
+input[type=text],input[type=email],input[type=date],textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:64px}
+button,.btn{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.primary{background:var(--wax);border-color:var(--wax);color:#fff;width:100%;margin-top:14px;font-weight:500}
+.ghost{width:100%;margin-top:8px;background:transparent}
+:focus-visible{outline:3px solid #2f5d78;outline-offset:2px}
+[aria-pressed=true]{border:2px solid var(--wax);background:#ecdcd6}
+.row{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.colors{display:flex;gap:10px;margin-top:4px}
+.colors button{width:44px;border-radius:50%;padding:0}
+.colors [aria-pressed=true]{border:3px solid var(--ink)}
+.stickers button svg{width:30px;height:30px}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.stamps button{padding:4px;border-color:transparent;background:transparent}
+.stamps button[aria-pressed=true]{border:2px solid var(--ink)}
+.stamps svg{width:100%;height:auto}
+canvas{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 8px 22px #3a2a2633;touch-action:pan-y}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.hint{font-size:14px;margin:8px 0 0}
+.error{color:var(--wax);font-size:14px;margin:6px 0 0}
+ol{padding-left:20px}
+.seal-scene{position:relative;width:260px;height:210px;margin:8px auto;overflow:hidden}
+.seal-scene .paper{position:absolute;left:22px;top:12px;width:216px;background:#fff;box-shadow:0 3px 8px #3a2a2633;animation:slide 1.4s ease-in-out both}
+.seal-scene .paper img{display:block;width:100%}
+.seal-scene .env{position:absolute;left:0;bottom:0}
+.seal-scene .wax{position:absolute;left:104px;bottom:28px;animation:stamp .4s 1.4s both}
+@keyframes slide{from{transform:translateY(-20px)}to{transform:translateY(62px)}}
+@keyframes stamp{from{transform:scale(2);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.seal-scene *{animation-duration:.01s!important;animation-delay:0s!important}}
+.center{text-align:center;max-width:420px;margin:0 auto}
+footer{max-width:1048px;margin:0 auto;padding:18px 16px 28px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center}
+footer a{color:inherit}
+footer .by{display:flex;gap:8px;align-items:center;font-family:'Playfair Display',Georgia,serif;font-size:18px}
+.privacy{flex-basis:100%;text-align:center;font-size:13px;margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Postcard to Future Me</h1><p>Make a card today. Open it later.</p></header>
+<main id="main">
+<div class="preview" id="preview">
+  <div class="tabs" role="group" aria-label="Card side"><button id="tabFront" aria-pressed="true">Front</button><button id="tabBack" aria-pressed="false">Back</button></div>
+  <canvas id="card" width="900" height="600" tabindex="0" role="img" aria-label="Preview of your postcard"></canvas>
+  <div class="tools" id="tools" hidden>
+    <button data-tool="bigger">Bigger</button><button data-tool="smaller">Smaller</button>
+    <button data-tool="left" aria-label="Turn left">↺ Turn</button><button data-tool="right" aria-label="Turn right">↻ Turn</button>
+    <button data-tool="delete">Delete</button>
+  </div>
+  <p class="hint" id="dragHint" hidden>Drag a sticker to move it. Drag its round handle to resize and turn.</p>
+</div>
+<div class="panel">
+  <section data-step="1">
+    <h2 tabindex="-1">1. Make the front</h2>
+    <label class="btn" style="width:100%;text-transform:none;letter-spacing:0;font-size:16px;margin-top:0" for="photo" tabindex="0" id="photoBtn">+ Attach a photo</label>
+    <input type="file" id="photo" accept="image/*" hidden>
+    <button class="ghost" id="removePhoto" hidden>Remove photo</button>
+    <p class="error" id="photoError" role="alert" hidden></p>
+    <label for="heading">Heading</label><input type="text" id="heading" maxlength="28" placeholder="For my future me">
+    <label for="message">Message</label><textarea id="message" maxlength="140" placeholder="To my future self, I hope you kept going."></textarea>
+    <span class="lab">Card colour</span><div class="colors" id="colors"></div>
+    <span class="lab">Stickers (pick any)</span><div class="row stickers" id="stickers"></div>
+    <button class="primary" data-go="2">Next</button>
+  </section>
+  <section data-step="2" hidden>
+    <h2 tabindex="-1">2. Write the back</h2>
+    <label for="now">Where I am now</label><textarea id="now" maxlength="180" placeholder="This is what life looks like today..."></textarea>
+    <label for="hope">What I'm hoping for</label><textarea id="hope" maxlength="180" placeholder="By the time you read this..."></textarea>
+    <label for="bet">My bet</label><textarea id="bet" maxlength="180" placeholder="I bet you will have..."></textarea>
+    <button class="primary" data-go="3">Next</button><button class="ghost" data-go="1">Back</button>
+  </section>
+  <section data-step="3" hidden>
+    <h2 tabindex="-1">3. Pick a stamp</h2>
+    <div class="stamps" id="stamps"></div>
+    <p class="hint" id="picked" role="status"></p>
+    <button class="primary" data-go="4">Next</button><button class="ghost" data-go="2">Back</button>
+  </section>
+  <section data-step="4" hidden>
+    <h2 tabindex="-1">4. Schedule</h2>
+    <label for="email">Send to</label><input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+    <span class="lab">Arrives</span>
+    <div class="row" id="when"><button data-when="6">6 months</button><button data-when="12">1 year</button><button data-when="custom">Pick date</button></div>
+    <input type="date" id="date" aria-label="Arrival date" style="margin-top:8px">
+    <p class="hint" id="arrives" role="status"></p>
+    <p class="error" id="scheduleError" role="alert" hidden></p>
+    <button class="primary" id="toSend">Next</button><button class="ghost" data-go="3">Back</button>
+  </section>
+  <section data-step="5" hidden>
+    <h2 tabindex="-1">5. Send in Gmail</h2>
+    <ol>
+      <li>Save your card as an image.<button class="ghost" id="save">Save card</button></li>
+      <li>Open the draft. Your address, subject and note are filled in.<a class="btn ghost" id="gmail" target="_blank" rel="noopener">Open Gmail draft</a></li>
+      <li>Attach the saved image.</li>
+      <li>Next to <b>Send</b>, open the arrow, choose <b>Schedule send</b> and pick <b id="sendDate"></b>.</li>
+    </ol>
+    <p class="hint"><a id="mailto">Use another email app instead</a></p>
+    <p class="hint">This page cannot schedule or send anything for you. Your card only arrives if you finish all four steps above.</p>
+    <button class="primary" id="done">I've scheduled it</button><button class="ghost" data-go="4">Back</button>
+  </section>
+  <section data-step="6" hidden class="center">
+    <h2 tabindex="-1">6. Sealed</h2>
+    <div class="seal-scene" aria-hidden="true">
+      <div class="paper"><img id="mini" alt=""></div>
+      <svg class="env" width="260" height="140" viewBox="0 0 260 140"><path d="M0 0L130 78L260 0V140H0Z" fill="#b98c62"/><path d="M0 140L110 66M260 140L150 66" stroke="#a57a52" stroke-width="2"/></svg>
+      <div class="wax"><svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4Q43 2 48 11Q61 14 57 28Q65 40 53 46Q51 60 38 55Q27 64 19 53Q5 52 9 39Q1 27 13 20Q15 7 25 10Z" fill="#8f2f38"/><circle cx="32" cy="32" r="16" fill="#a3424a"/><path d="M32 41Q21 33 24 27Q28 22 32 28Q36 22 40 27Q43 33 32 41Z" fill="#8f2f38"/></svg></div>
+    </div>
+    <p>Sealed until<br><b id="until"></b></p>
+    <button class="primary" id="again">Make another</button><button class="ghost" data-go="5">Back to the Gmail steps</button>
+  </section>
+</div>
+</main>
+<footer>
+  <span class="by"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4Q43 2 48 11Q61 14 57 28Q65 40 53 46Q51 60 38 55Q27 64 19 53Q5 52 9 39Q1 27 13 20Q15 7 25 10Z" fill="#8f2f38"/><circle cx="32" cy="32" r="16" fill="#a3424a"/><path d="M32 41Q21 33 24 27Q28 22 32 28Q36 22 40 27Q43 33 32 41Z" fill="#8f2f38"/></svg> Made by Sunjana</span>
+  <a href="https://www.linkedin.com/in/sunjana-ramana/" target="_blank" rel="noopener">LinkedIn</a>
+  <a href="https://www.instagram.com/sunjana.py/" target="_blank" rel="noopener">Instagram</a>
+  <a href="https://www.youtube.com/@sunjanaindata" target="_blank" rel="noopener">YouTube</a>
+  <a href="https://sunjanaramana.substack.com" target="_blank" rel="noopener">Substack</a>
+  <p class="privacy">Your words and photo are saved only in this browser. Clearing browser data deletes them.</p>
+</footer>
+<script>
+'use strict';
+const STAMPS={"jar": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"One Year stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#8a6a3a\"/><g stroke=\"#3d3520\" stroke-width=\"2.4\" fill=\"#f6ecd6\"><path d=\"M36 34H72M36 94H72\" stroke-width=\"5\"/><path d=\"M40 36Q40 54 54 64Q40 74 40 92H68Q68 74 54 64Q68 54 68 36Z\"/><path d=\"M45 90Q54 72 63 90Z\" fill=\"#d8a34a\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>ONE YEAR</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >2027</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "butterfly": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"Future Post stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#96601a\"/><g fill=\"#f6ecd6\" stroke=\"#3d3520\" stroke-width=\"1.6\"><path d=\"M54 62Q22 30 20 48Q20 66 52 68Q28 72 32 90Q46 94 54 70ZM54 62Q86 30 88 48Q88 66 56 68Q80 72 76 90Q62 94 54 70Z\"/><path d=\"M54 56V86M54 56L46 44M54 56L62 44\" fill=\"none\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>FUTURE POST</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >50</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "bird": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"Postage stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#3f7a52\"/><g stroke=\"#f6ecd6\" stroke-width=\"2.4\" fill=\"none\"><path d=\"M54 66L22 46M54 66L28 36M54 66L42 30M54 66L58 30M54 66L72 36\"/><path d=\"M42 72Q46 58 62 64L74 56L70 70Q66 86 50 84Q40 80 42 72Z\" fill=\"#f6ecd6\"/><path d=\"M26 92H86\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>POSTAGE</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >1/2</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "rose": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"In Bloom stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#77706a\"/><g fill=\"none\" stroke=\"#77706a\" stroke-width=\"2\"><circle cx=\"54\" cy=\"54\" r=\"24\" fill=\"#f6ecd6\"/><path d=\"M54 46Q64 46 63 55Q61 65 50 63Q40 58 44 47Q51 36 65 40Q77 48 72 62Q63 76 46 72Q33 66 34 52M54 78V96M54 90Q38 92 34 80Q50 78 54 90M54 86Q68 88 76 76Q60 72 54 86\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>IN BLOOM</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >4</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "tower": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"London stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#a8362f\"/><g stroke=\"#f6ecd6\" stroke-width=\"2.2\" fill=\"none\"><path d=\"M42 96V42H66V96M38 42H70L54 22ZM47 96V68M54 96V68M61 96V68M22 96H86M24 96V76H38M70 76H84V96\"/><circle cx=\"54\" cy=\"55\" r=\"9\" fill=\"#f6ecd6\"/><path d=\"M54 49V55L58 57\" stroke=\"#a8362f\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>LONDON</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >27</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "car": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"On My Way stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#6f8f6a\"/><g stroke=\"#2f3a2c\" stroke-width=\"2\"><path d=\"M20 78Q20 62 36 60Q42 40 60 40Q80 40 84 62Q92 64 90 78Z\" fill=\"#f6ecd6\"/><path d=\"M42 60Q46 46 56 46V60ZM62 46Q74 46 77 60H62Z\" fill=\"#cfe0d2\"/><circle cx=\"36\" cy=\"80\" r=\"9\" fill=\"#2f3a2c\"/><circle cx=\"74\" cy=\"80\" r=\"9\" fill=\"#2f3a2c\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>ON MY WAY</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >10</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "heart": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"With Love stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#2f5d78\"/><path d=\"M54 90Q22 68 26 50Q36 30 54 48Q72 30 82 50Q86 68 54 90Z\" fill=\"#f6ecd6\" stroke=\"#3d3520\" stroke-width=\"2\"/><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>WITH LOVE</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >1</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "lighthouse": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"Keep Going stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#3f6f86\"/><g stroke=\"#3d3520\" stroke-width=\"2\" fill=\"#f6ecd6\"><path d=\"M44 92L49 46H59L64 92Z\"/><path d=\"M47 46V34H61V46ZM45 34L54 26L63 34Z\"/><path d=\"M47 64H61M45 80H63M30 40L42 40M66 40H78M30 92Q42 86 54 92T78 92\" fill=\"none\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>KEEP GOING</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >12</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "moon": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"Someday stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#4a4a72\"/><g fill=\"#f6ecd6\"><path d=\"M62 30A32 32 0 1 0 80 78A27 27 0 0 1 62 30Z\"/><path d=\"M76 34L79 42L87 45L79 48L76 56L73 48L65 45L73 42Z\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>SOMEDAY</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >9</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "sprout": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"Grow stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#6d7f3c\"/><g stroke=\"#f6ecd6\" stroke-width=\"2.5\" fill=\"#f6ecd6\"><path d=\"M54 90V58\" fill=\"none\"/><path d=\"M54 62Q28 66 26 42Q52 40 54 62ZM54 56Q80 58 82 34Q56 34 54 56Z\"/><path d=\"M34 92H74\" fill=\"none\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>GROW</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >3</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "chai": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"Chai Break stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#8a4b2d\"/><g stroke=\"#f6ecd6\" stroke-width=\"2.5\" fill=\"none\"><path d=\"M34 58H70V76Q70 92 52 92T34 76Z\" fill=\"#f6ecd6\"/><path d=\"M70 64Q84 62 80 74Q76 82 69 80M44 50Q38 42 44 34M58 50Q52 42 58 34\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>CHAI BREAK</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >5</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>", "balloon": "<svg width=\"108\" height=\"132\" viewBox=\"0 0 108 132\" role=\"img\" aria-label=\"Dream Big stamp\" style=\"overflow:hidden\"><rect width=\"108\" height=\"132\" fill=\"#fbf6ea\"/><rect x=\"9\" y=\"9\" width=\"90\" height=\"114\" fill=\"#8f4a62\"/><g stroke=\"#3d3520\" stroke-width=\"2\" fill=\"#f6ecd6\"><path d=\"M54 28Q28 30 32 54Q36 66 48 76H60Q72 66 76 54Q80 30 54 28Z\"/><path d=\"M54 28Q42 48 50 76M54 28Q66 48 58 76M50 76L48 84M58 76L60 84\" fill=\"none\"/><rect x=\"46\" y=\"84\" width=\"16\" height=\"10\"/></g><text x=\"54\" y=\"22\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"10\" fill=\"#fbf6ea\" stroke=\"none\" letter-spacing='1'>DREAM BIG</text><text x=\"54\" y=\"117\" text-anchor=\"middle\" font-family='Georgia,serif' font-size=\"15\" fill=\"#fbf6ea\" stroke=\"none\" >8</text><g fill=\"#f3e4d3\"><circle cx=\"0\" cy=\"0\" r=\"3.6\"/><circle cx=\"0\" cy=\"132\" r=\"3.6\"/><circle cx=\"12\" cy=\"0\" r=\"3.6\"/><circle cx=\"12\" cy=\"132\" r=\"3.6\"/><circle cx=\"24\" cy=\"0\" r=\"3.6\"/><circle cx=\"24\" cy=\"132\" r=\"3.6\"/><circle cx=\"36\" cy=\"0\" r=\"3.6\"/><circle cx=\"36\" cy=\"132\" r=\"3.6\"/><circle cx=\"48\" cy=\"0\" r=\"3.6\"/><circle cx=\"48\" cy=\"132\" r=\"3.6\"/><circle cx=\"60\" cy=\"0\" r=\"3.6\"/><circle cx=\"60\" cy=\"132\" r=\"3.6\"/><circle cx=\"72\" cy=\"0\" r=\"3.6\"/><circle cx=\"72\" cy=\"132\" r=\"3.6\"/><circle cx=\"84\" cy=\"0\" r=\"3.6\"/><circle cx=\"84\" cy=\"132\" r=\"3.6\"/><circle cx=\"96\" cy=\"0\" r=\"3.6\"/><circle cx=\"96\" cy=\"132\" r=\"3.6\"/><circle cx=\"108\" cy=\"0\" r=\"3.6\"/><circle cx=\"108\" cy=\"132\" r=\"3.6\"/><circle cx=\"0\" cy=\"12\" r=\"3.6\"/><circle cx=\"0\" cy=\"24\" r=\"3.6\"/><circle cx=\"0\" cy=\"36\" r=\"3.6\"/><circle cx=\"0\" cy=\"48\" r=\"3.6\"/><circle cx=\"0\" cy=\"60\" r=\"3.6\"/><circle cx=\"0\" cy=\"72\" r=\"3.6\"/><circle cx=\"0\" cy=\"84\" r=\"3.6\"/><circle cx=\"0\" cy=\"96\" r=\"3.6\"/><circle cx=\"0\" cy=\"108\" r=\"3.6\"/><circle cx=\"0\" cy=\"120\" r=\"3.6\"/><circle cx=\"108\" cy=\"12\" r=\"3.6\"/><circle cx=\"108\" cy=\"24\" r=\"3.6\"/><circle cx=\"108\" cy=\"36\" r=\"3.6\"/><circle cx=\"108\" cy=\"48\" r=\"3.6\"/><circle cx=\"108\" cy=\"60\" r=\"3.6\"/><circle cx=\"108\" cy=\"72\" r=\"3.6\"/><circle cx=\"108\" cy=\"84\" r=\"3.6\"/><circle cx=\"108\" cy=\"96\" r=\"3.6\"/><circle cx=\"108\" cy=\"108\" r=\"3.6\"/><circle cx=\"108\" cy=\"120\" r=\"3.6\"/></g></svg>"};
+const STICKERS={"seal": {"name": "Wax seal", "w": 88, "h": 88, "svg": "<svg width=\"88\" height=\"88\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><path d=\"M32 4Q43 2 48 11Q61 14 57 28Q65 40 53 46Q51 60 38 55Q27 64 19 53Q5 52 9 39Q1 27 13 20Q15 7 25 10Z\" fill=\"#8f2f38\"/><circle cx=\"32\" cy=\"32\" r=\"16\" fill=\"#a3424a\"/><path d=\"M32 41Q21 33 24 27Q28 22 32 28Q36 22 40 27Q43 33 32 41Z\" fill=\"#8f2f38\"/></svg>"}, "bow": {"name": "Bow", "w": 100, "h": 70, "svg": "<svg width=\"100\" height=\"70\" viewBox=\"0 0 80 56\" aria-hidden=\"true\" fill=\"none\" stroke=\"#a9786a\" stroke-width=\"3.5\" stroke-linecap=\"round\"><path d=\"M40 22Q14 2 10 18Q8 34 40 22Q66 2 70 18Q72 34 40 22M40 22Q34 36 24 52M40 22Q48 36 56 52\"/></svg>"}, "heart": {"name": "Heart", "w": 70, "h": 70, "svg": "<svg width=\"70\" height=\"70\" viewBox=\"0 0 64 64\"><path d=\"M32 56Q4 36 8 20Q18 2 32 20Q46 2 56 20Q60 36 32 56Z\" fill=\"#2f5d78\"/></svg>"}, "flower": {"name": "Flower", "w": 78, "h": 78, "svg": "<svg width=\"78\" height=\"78\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"15\" r=\"13\" fill=\"#e9b7a6\" stroke=\"#a9786a\" stroke-width=\"2\"/><circle cx=\"48\" cy=\"27\" r=\"13\" fill=\"#e9b7a6\" stroke=\"#a9786a\" stroke-width=\"2\"/><circle cx=\"42\" cy=\"46\" r=\"13\" fill=\"#e9b7a6\" stroke=\"#a9786a\" stroke-width=\"2\"/><circle cx=\"22\" cy=\"46\" r=\"13\" fill=\"#e9b7a6\" stroke=\"#a9786a\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"27\" r=\"13\" fill=\"#e9b7a6\" stroke=\"#a9786a\" stroke-width=\"2\"/><circle cx=\"32\" cy=\"32\" r=\"9\" fill=\"#f6e3b4\"/></svg>"}, "sparkle": {"name": "Sparkle", "w": 68, "h": 68, "svg": "<svg width=\"68\" height=\"68\" viewBox=\"0 0 64 64\"><path d=\"M32 2Q36 28 62 32Q36 36 32 62Q28 36 2 32Q28 28 32 2Z\" fill=\"#c59a45\"/></svg>"}, "tape": {"name": "Tape", "w": 130, "h": 40, "svg": "<svg width=\"130\" height=\"40\" viewBox=\"0 0 130 40\"><path d=\"M3 4L127 2L122 12L129 20L123 29L127 37L3 38L8 29L1 20L7 12Z\" fill=\"#cbb48f\" opacity=\".75\"/></svg>"}};
+const COLORS={Blush:'#f5eeee',Rose:'#efd6da',Sage:'#dce6d8',Sky:'#d9e4ec'};
+const INK='#3a2a26',KEY='postcard-to-future-me';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const blank=()=>({photo:'',heading:'',message:'',color:'Blush',stickers:[],now:'',hope:'',bet:'',stamp:'jar',email:'',when:'12',date:'',step:1});
+let S=blank();
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+let side='front',selected=null,drag=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,photo:''}))}catch(_){}}};
+
+/* dates */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function addMonths(d,n){const r=new Date(d.getFullYear(),d.getMonth()+n,1);r.setDate(Math.min(d.getDate(),new Date(r.getFullYear(),r.getMonth()+1,0).getDate()));return r}
+function arrival(){
+  if(S.when!=='custom')return addMonths(new Date(),+S.when);
+  if(!S.date)return null;const [y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d)}
+const nice=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+/* images */
+const cache={};
+function img(src){if(cache[src])return cache[src];const i=new Image();i.onload=()=>draw();i.src=src;return cache[src]=i}
+const svgURL=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+const stampImg=k=>img(svgURL(STAMPS[k]));
+const stickerImg=k=>img(svgURL(STICKERS[k].svg));
+const ready=i=>i.complete&&i.naturalWidth;
+
+/* canvas helpers */
+function wrap(c,text,w){const out=[];for(const para of text.split('\n')){let line='';for(let word of para.split(/\s+/)){
+  while(c.measureText(word).width>w){let n=word.length-1;while(n>1&&c.measureText(word.slice(0,n)).width>w)n--;if(line){out.push(line);line=''}out.push(word.slice(0,n));word=word.slice(n)}
+  const t=line?line+' '+word:word;if(c.measureText(t).width>w&&line){out.push(line);line=word}else line=t}out.push(line)}return out}
+function fit(c,text,x,y,w,h,size,font){let lines,lh;do{c.font=size+'px '+font;lines=wrap(c,text,w);lh=size*1.2}while(lines.length*lh>h&&--size>13);lines.forEach((l,i)=>c.fillText(l,x,y+size+i*lh))}
+const SERIF="'Playfair Display', Georgia, serif",HAND="Caveat, cursive",SANS="Jost, sans-serif";
+
+function photoBox(c,x,y,w,rot,caption){
+  const pad=w/16,ph=w-2*pad,H=ph+pad+56;
+  c.save();c.translate(x+w/2,y+H/2);c.rotate(rot*Math.PI/180);c.translate(-w/2,-H/2);
+  c.shadowColor='#3a2a2655';c.shadowBlur=14;c.shadowOffsetY=6;c.fillStyle='#fff';c.fillRect(0,0,w,H);c.shadowColor='transparent';
+  const p=S.photo&&img(S.photo);
+  if(p&&ready(p)){const s=Math.max(ph/p.naturalWidth,ph/p.naturalHeight),sw=ph/s;c.drawImage(p,(p.naturalWidth-sw)/2,(p.naturalHeight-sw)/2,sw,sw,pad,pad,ph,ph)}
+  else{c.save();c.translate(pad,pad);c.scale(ph/100,ph/100);c.beginPath();c.rect(0,0,100,100);c.clip();
+    c.fillStyle='#a9c6dd';c.fillRect(0,0,100,100);c.fillStyle='#f6e3b4';c.beginPath();c.arc(72,26,11,0,7);c.fill();
+    c.fillStyle='#9aa77a';c.fill(new Path2D('M0 68Q28 48 56 66T100 58V100H0Z'));c.fillStyle='#6f7f55';c.fill(new Path2D('M0 84Q40 68 100 82V100H0Z'));c.restore()}
+  c.fillStyle=INK;c.textAlign='center';c.font='28px '+HAND;c.fillText(caption,w/2,ph+pad+38);c.restore()}
+
+function postmark(c,x,y){
+  c.save();c.translate(x,y);c.globalAlpha=.75;c.strokeStyle=c.fillStyle='#3b3f63';c.lineWidth=2;
+  for(const r of [44,31]){c.beginPath();c.arc(0,0,r,0,7);c.stroke()}
+  const d=new Date();c.textAlign='center';c.font='13px '+SANS;
+  c.fillText(d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toUpperCase(),0,0);c.fillText(d.getFullYear(),0,16);c.font='10px '+SANS;c.fillText('POSTED',0,-33);
+  for(const dy of [-18,-2,14]){c.beginPath();c.moveTo(46,dy);for(let i=0;i<3;i++){c.quadraticCurveTo(58+i*24,dy-9,70+i*24,dy);i++;if(i<3)c.quadraticCurveTo(58+i*24,dy+9,70+i*24,dy)}c.stroke()}
+  c.restore()}
+
+function drawStamp(c,x,y,w){const i=stampImg(S.stamp);if(ready(i)){c.save();c.shadowColor='#3a2a2644';c.shadowBlur=8;c.shadowOffsetY=3;c.drawImage(i,x,y,w,w*132/108);c.restore()}}
+
+function front(c,exporting){
+  const paper=COLORS[S.color]||COLORS.Blush;
+  c.fillStyle='#e6dfd3';c.fillRect(0,0,900,600);
+  c.save();c.translate(450,300);c.rotate(-.012);c.shadowColor='#3a2a2644';c.shadowBlur=18;c.shadowOffsetY=6;c.fillStyle=paper;c.fillRect(-418,-270,836,500);c.restore();
+  c.fillStyle='#b98c62';c.fill(new Path2D('M32 340L450 500L868 320V578H32Z'));
+  c.strokeStyle='#a57a52';c.lineWidth=3;c.stroke(new Path2D('M32 578L385 475M868 578L520 470'));
+  const words=(S.heading.trim()||'For my future me').toUpperCase().split(/\s+/),cut=words.length>1?Math.ceil(words.length/2):1;
+  c.fillStyle=INK;c.textAlign='left';
+  fit(c,words.slice(0,cut).join(' '),66,44,460,82,66,SERIF);
+  const rest=words.slice(cut).join(' ');
+  if(rest){let size=28;do{c.font=size+'px '+SERIF}while(c.measureText(rest).width>380&&--size>15);
+    const w=Math.min(420,c.measureText(rest).width+56);c.fillStyle='#e6d5c0';c.beginPath();c.moveTo(96,140);
+    for(let x=0;x<=w;x+=14)c.lineTo(96+x,140+(x*7%5));for(let x=w;x>=0;x-=14)c.lineTo(96+x,194-(x*3%6));c.fill();
+    c.fillStyle=INK;c.textAlign='center';c.fillText(rest,96+w/2,167+size/3);c.textAlign='left'}
+  const msg=S.message.trim();
+  if(msg||!exporting){c.fillStyle=msg?INK:'#8d7b74';fit(c,msg||'To my future self, I hope you kept going.',500,200,330,190,34,HAND)}
+  const a=arrival();
+  photoBox(c,88,224,250,-5,'see you in '+(a?a.getFullYear():new Date().getFullYear()+1)+' ♡');
+  postmark(c,642,128);drawStamp(c,736,46,104);
+  S.stickers.forEach(st=>{const k=STICKERS[st.type],i=stickerImg(st.type);if(!ready(i))return;
+    c.save();c.translate(st.x,st.y);c.rotate(st.r);const w=k.w*st.s,h=k.h*st.s;c.drawImage(i,-w/2,-h/2,w,h);
+    if(!exporting&&selected===st.type){c.strokeStyle='#2f5d78';c.lineWidth=3;c.setLineDash([8,6]);c.strokeRect(-w/2-6,-h/2-6,w+12,h+12);c.setLineDash([]);
+      c.fillStyle='#fff';c.beginPath();c.arc(w/2+6,h/2+6,16,0,7);c.fill();c.stroke()}
+    c.restore()})}
+
+function back(c){
+  c.fillStyle='#b98c62';c.fillRect(0,0,900,600);c.fillStyle=COLORS[S.color]||COLORS.Blush;c.fillRect(16,16,868,568);
+  c.fillStyle=INK;c.textAlign='left';c.font='44px '+SERIF;c.fillText("Hi, it's me.",54,86);
+  [['WHERE I AM NOW',S.now],["WHAT I'M HOPING FOR",S.hope],['MY BET',S.bet]].forEach(([t,v],i)=>{const y=126+i*132;
+    c.fillStyle='#8f2f38';c.font='15px '+SANS;c.fillText(t,54,y);c.fillStyle=INK;fit(c,v.trim(),54,y+4,490,108,30,HAND)});
+  c.font='32px '+HAND;c.fillText('Did it happen? Write back.',54,552);
+  c.strokeStyle='#c9b3a5';c.lineWidth=2;c.beginPath();c.moveTo(578,60);c.lineTo(578,540);c.stroke();
+  postmark(c,640,120);drawStamp(c,744,44,104);
+  photoBox(c,640,200,180,4,'me, right now');
+  const a=arrival();c.textAlign='left';c.fillStyle=INK;c.font='24px '+SERIF;c.fillText('To: Future me',612,490);
+  c.fillText('Open on '+(a?nice(a):'a day to come'),612,530)}
+
+function draw(){
+  const c=$('#card').getContext('2d');c.clearRect(0,0,900,600);
+  side==='front'?front(c,false):back(c);
+  const editing=side==='front'&&S.step===1;
+  $('#tools').hidden=!(editing&&selected);$('#dragHint').hidden=!(editing&&S.stickers.length)}
+
+/* sticker editing */
+const point=e=>{const r=$('#card').getBoundingClientRect();return{x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*600/r.height}};
+const local=(st,p)=>{const dx=p.x-st.x,dy=p.y-st.y,c=Math.cos(-st.r),s=Math.sin(-st.r);return{x:dx*c-dy*s,y:dx*s+dy*c}};
+function hit(p){if(side!=='front'||S.step!==1)return null;
+  const sel=S.stickers.find(s=>s.type===selected);
+  if(sel){const q=local(sel,p),k=STICKERS[sel.type];if(Math.hypot(q.x-(k.w*sel.s/2+6),q.y-(k.h*sel.s/2+6))<34)return{st:sel,mode:'handle'}}
+  for(const st of [...S.stickers].reverse()){const q=local(st,p),k=STICKERS[st.type];
+    if(Math.abs(q.x)<Math.max(k.w*st.s/2,28)&&Math.abs(q.y)<Math.max(k.h*st.s/2,28))return{st,mode:'move'}}
+  return null}
+const canvas=$('#card');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+canvas.addEventListener('touchstart',e=>{if(hit(point(e.touches[0])))e.preventDefault()},{passive:false});
+canvas.addEventListener('pointerdown',e=>{const p=point(e),h=hit(p);selected=h?h.st.type:null;
+  if(h){const st=h.st;drag={st,mode:h.mode,dx:p.x-st.x,dy:p.y-st.y,d:Math.hypot(p.x-st.x,p.y-st.y),a:Math.atan2(p.y-st.y,p.x-st.x),s:st.s,r:st.r};canvas.setPointerCapture(e.pointerId)}draw()});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e),st=drag.st;
+  if(drag.mode==='move'){st.x=clamp(p.x-drag.dx,0,900);st.y=clamp(p.y-drag.dy,0,600)}
+  else{st.s=clamp(drag.s*Math.hypot(p.x-st.x,p.y-st.y)/drag.d,.4,3);st.r=drag.r+Math.atan2(p.y-st.y,p.x-st.x)-drag.a}draw()});
+for(const t of ['pointerup','pointercancel'])canvas.addEventListener(t,()=>{if(drag){drag=null;save()}});
+function tool(name){const st=S.stickers.find(s=>s.type===selected);if(!st)return;
+  if(name==='bigger')st.s=clamp(st.s*1.15,.4,3);if(name==='smaller')st.s=clamp(st.s/1.15,.4,3);
+  if(name==='left')st.r-=Math.PI/12;if(name==='right')st.r+=Math.PI/12;
+  if(name==='delete'){S.stickers=S.stickers.filter(s=>s!==st);selected=null;pressed()}
+  save();draw()}
+$$('[data-tool]').forEach(b=>b.onclick=()=>tool(b.dataset.tool));
+canvas.addEventListener('keydown',e=>{const st=S.stickers.find(s=>s.type===selected);if(!st)return;
+  const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
+  if(m){st.x=clamp(st.x+m[0],0,900);st.y=clamp(st.y+m[1],0,600);e.preventDefault();save();draw()}
+  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();tool('delete')}});
+
+/* controls */
+for(const [name,col] of Object.entries(COLORS)){const b=document.createElement('button');b.style.background=col;b.dataset.color=name;b.setAttribute('aria-label',name+' card');
+  b.onclick=()=>{S.color=name;pressed();save();draw()};$('#colors').append(b)}
+const SPOTS={seal:[800,500],bow:[570,82],heart:[440,250],flower:[420,470],sparkle:[520,160],tape:[212,222]};
+for(const [key,k] of Object.entries(STICKERS)){const b=document.createElement('button');b.dataset.sticker=key;b.setAttribute('aria-label',k.name+' sticker');b.innerHTML=k.svg;
+  b.onclick=()=>{const i=S.stickers.findIndex(s=>s.type===key);
+    if(i>=0){S.stickers.splice(i,1);if(selected===key)selected=null}else{S.stickers.push({type:key,x:SPOTS[key][0],y:SPOTS[key][1],s:1,r:0});selected=key}
+    side='front';tabs();pressed();save();draw()};$('#stickers').append(b)}
+for(const key of Object.keys(STAMPS)){const b=document.createElement('button');b.dataset.stamp=key;b.innerHTML=STAMPS[key];b.setAttribute('aria-label',b.firstChild.getAttribute('aria-label'));
+  b.onclick=()=>{S.stamp=key;pressed();save();draw()};$('#stamps').append(b)}
+function pressed(){
+  const set=(sel,fn)=>$$(sel).forEach(b=>b.setAttribute('aria-pressed',fn(b)));
+  set('[data-color]',b=>b.dataset.color===S.color);
+  set('[data-sticker]',b=>S.stickers.some(s=>s.type===b.dataset.sticker));
+  set('[data-stamp]',b=>b.dataset.stamp===S.stamp);
+  set('[data-when]',b=>b.dataset.when===S.when);
+  $('#picked').textContent=$('[data-stamp="'+S.stamp+'"]').getAttribute('aria-label')+' is picked';
+  $('#removePhoto').hidden=!S.photo;
+  const a=arrival();if(S.when!=='custom')$('#date').value=iso(a);else $('#date').value=S.date;
+  $('#arrives').textContent=a?'Arrives '+nice(a):'Choose a date'}
+for(const id of ['heading','message','now','hope','bet','email']){const el=$('#'+id);el.value=S[id];
+  el.oninput=()=>{S[id]=el.value;$('#scheduleError').hidden=true;save();draw()}}
+$$('[data-when]').forEach(b=>b.onclick=()=>{S.when=b.dataset.when;$('#scheduleError').hidden=true;if(S.when==='custom'&&!S.date)S.date=$('#date').value;pressed();save();draw()});
+$('#date').min=iso(new Date(Date.now()+864e5));
+$('#date').oninput=()=>{$('#scheduleError').hidden=true;S.when='custom';S.date=$('#date').value;pressed();save();draw()};
+$('#photoBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#photo').click()}};
+$('#photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#photoError').hidden=true;
+  const url=URL.createObjectURL(f),i=new Image();
+  i.onload=()=>{const k=Math.min(1,900/Math.max(i.naturalWidth,i.naturalHeight)),t=document.createElement('canvas');
+    t.width=Math.round(i.naturalWidth*k);t.height=Math.round(i.naturalHeight*k);const g=t.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);g.drawImage(i,0,0,t.width,t.height);
+    S.photo=t.toDataURL('image/jpeg',.85);URL.revokeObjectURL(url);side='front';tabs();pressed();save();draw()};
+  i.onerror=()=>{$('#photoError').textContent='That file could not be opened. Try a JPG or PNG.';$('#photoError').hidden=false};
+  i.src=url};
+$('#removePhoto').onclick=()=>{S.photo='';pressed();save();draw()};
+function tabs(){$('#tabFront').setAttribute('aria-pressed',side==='front');$('#tabBack').setAttribute('aria-pressed',side==='back')}
+$('#tabFront').onclick=()=>{side='front';tabs();draw()};$('#tabBack').onclick=()=>{side='back';selected=null;tabs();draw()};
+
+/* export */
+function full(){const o=document.createElement('canvas');o.width=900;o.height=1224;const g=o.getContext('2d');
+  g.fillStyle='#e8e3da';g.fillRect(0,0,900,1224);g.save();front(g,true);g.restore();g.translate(0,624);back(g);return o}
+let file=null;
+function prepare(){full().toBlob(b=>{file=new File([b],'postcard-to-future-me.png',{type:'image/png'})},'image/png')}
+$('#save').onclick=()=>{if(!file)return;
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')download()});return}
+  download()};
+function download(){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function links(){const d=nice(arrival()),su='A postcard from past you',
+  body='Hi from past me.\n\nMy postcard is attached. Open on '+d+'.';
+  $('#gmail').href='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(S.email.trim())+'&su='+encodeURIComponent(su)+'&body='+encodeURIComponent(body);
+  $('#mailto').href='mailto:'+encodeURIComponent(S.email.trim())+'?subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(body);
+  $('#sendDate').textContent=d+', 9:00'}
+
+/* steps */
+function problem(){const e=$('#email');if(!S.email.trim()||!e.checkValidity())return'Enter a valid email address.';
+  const a=arrival();if(!a||iso(a)<=iso(new Date()))return'Pick a date after today.';return''}
+function go(n,focus){
+  if(n>=5&&problem())n=4;
+  S.step=n;selected=null;
+  $$('[data-step]').forEach(s=>s.hidden=+s.dataset.step!==n);
+  $('#main').classList.toggle('sealed',n===6);
+  side=n===2?'back':'front';tabs();pressed();
+  if(n===5){links();file=null;prepare()}
+  if(n===6){$('#until').textContent=nice(arrival());$('#mini').src=(()=>{const t=document.createElement('canvas');t.width=900;t.height=600;front(t.getContext('2d'),true);return t.toDataURL('image/jpeg',.8)})()}
+  save();draw();
+  if(focus){const h=$('[data-step="'+n+'"] h2');h.focus({preventScroll:true});if(innerWidth<860)window.scrollTo(0,0)}}
+$$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go,true));
+$('#toSend').onclick=()=>{const p=problem();$('#scheduleError').textContent=p;$('#scheduleError').hidden=!p;if(!p)go(5,true)};
+$('#done').onclick=()=>go(6,true);
+$('#again').onclick=()=>{const email=S.email;S=blank();S.email=email;for(const id of ['heading','message','now','hope','bet','email'])$('#'+id).value=S[id];go(1,true)};
+
+go(S.step);
+const redraw=()=>{draw();if(S.step===5)prepare();if(S.step===6)go(6)};
+Promise.all(["66px 'Playfair Display'","30px Caveat","16px Jost"].map(f=>document.fonts.load(f))).then(redraw,()=>{});
+window.addEventListener('load',redraw);
+</script>
+</body>
+</html>
