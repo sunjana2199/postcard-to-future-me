@@ -151,8 +151,8 @@ const INK='#3a2a26',KEY='postcard-to-future-me';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const blank=()=>({photo:'',heading:'',message:'',color:'Blush',stickers:[],now:'',hope:'',bet:'',stamp:'jar',email:'',when:'12',date:'',step:1});
 let S=blank();
-// Every load starts a new card. Only the Gmail step is restored, because a phone may reload the page on the way back.
-try{const old=JSON.parse(localStorage.getItem(KEY));if(old&&old.step===5)Object.assign(S,old);else localStorage.removeItem(KEY)}catch(e){}
+// Every load starts a new card.
+try{localStorage.removeItem(KEY)}catch(e){}
 let side='front',selected=null,drag=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,photo:''}))}catch(_){}}};
 
